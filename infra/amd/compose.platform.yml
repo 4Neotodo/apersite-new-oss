@@ -1,0 +1,11 @@
+services:
+  db:
+    platform: linux/amd64
+  wordpress:
+    platform: linux/amd64
+  nginx:
+    platform: linux/amd64
+  wp-cli:
+    platform: linux/amd64
+  test-tools:
+    platform: linux/amd64

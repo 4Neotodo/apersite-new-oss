@@ -1,0 +1,126 @@
+name: apersite-new-oss
+
+x-wordpress-environment: &wordpress-environment
+  WORDPRESS_DB_HOST: db:3306
+  WORDPRESS_DB_NAME: ${MARIADB_DATABASE:?Copy .env.example to .env}
+  WORDPRESS_DB_USER: ${MARIADB_USER:?Copy .env.example to .env}
+  WORDPRESS_DB_PASSWORD: ${MARIADB_PASSWORD:?Copy .env.example to .env}
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_ENVIRONMENT_TYPE', 'local');
+    define('DISALLOW_FILE_EDIT', true);
+    define('WP_HOME', getenv_docker('WP_HOME', 'http://localhost:8080'));
+    define('WP_SITEURL', getenv_docker('WP_SITEURL', 'http://localhost:8080'));
+  WP_HOME: ${WP_HOME:-http://localhost:8080}
+  WP_SITEURL: ${WP_SITEURL:-http://localhost:8080}
+  WP_SITE_TITLE: ${WP_SITE_TITLE:-apersite-new-local}
+  APER_MEDIA_DRIVER: ${APER_MEDIA_DRIVER:-local}
+  APER_MEDIA_PUBLIC_BASE_URL: ${APER_MEDIA_PUBLIC_BASE_URL:-}
+  WP_ADMIN_USER: ${WP_ADMIN_USER:-admin}
+  WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:-admin-local-only-change-me}
+  WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:-admin@example.test}
+
+services:
+  db:
+    image: mariadb:10.11.18@sha256:8020e05c4c498d06c87f0a1db010eb79bd6f8fb30e9b763d4690c34ce1e61008
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${MARIADB_DATABASE:?Copy .env.example to .env}
+      MARIADB_USER: ${MARIADB_USER:?Copy .env.example to .env}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?Copy .env.example to .env}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Copy .env.example to .env}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    volumes:
+      - db-data:/var/lib/mysql
+    networks:
+      - backend
+
+  wordpress:
+    image: wordpress:7.0.2-php8.3-fpm@sha256:b3f5d0d05eaec9d18eba7a0c683d380440db3bfde48760a53f8d512ff00a35fe
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *wordpress-environment
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          php -r '$$socket = @fsockopen("127.0.0.1", 9000);
+          if (!$$socket) { exit(1); } fclose($$socket);'
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    volumes:
+      - wordpress-data:/var/www/html
+      - ./app/wp-content/plugins/apersite-core:/var/www/html/wp-content/plugins/apersite-core:ro
+      - ./app/wp-content/themes/apersite-theme:/var/www/html/wp-content/themes/apersite-theme:ro
+      - ./infra/php/apersite.ini:/usr/local/etc/php/conf.d/apersite.ini:ro
+    networks:
+      - backend
+      - frontend
+
+  nginx:
+    image: nginx:1.28.3-alpine@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236
+    restart: unless-stopped
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APER_HTTP_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    volumes:
+      - wordpress-data:/var/www/html:ro
+      - ./app/wp-content/plugins/apersite-core:/var/www/html/wp-content/plugins/apersite-core:ro
+      - ./app/wp-content/themes/apersite-theme:/var/www/html/wp-content/themes/apersite-theme:ro
+      - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - frontend
+
+  wp-cli:
+    image: wordpress:cli-2.12.0-php8.3@sha256:2b5e9d4d3e51909dca1aaa4732e9f5e5bf0377c2114dbd8ff39f060bff202586
+    profiles: ["tools"]
+    user: "33:33"
+    depends_on:
+      db:
+        condition: service_healthy
+      wordpress:
+        condition: service_healthy
+    environment: *wordpress-environment
+    entrypoint: ["wp"]
+    volumes:
+      - wordpress-data:/var/www/html
+      - ./app/wp-content/plugins/apersite-core:/var/www/html/wp-content/plugins/apersite-core:ro
+      - ./app/wp-content/themes/apersite-theme:/var/www/html/wp-content/themes/apersite-theme:ro
+      - ./tests/fixtures:/workspace/tests/fixtures:ro
+    networks:
+      - backend
+
+  test-tools:
+    image: wordpress:7.0.2-php8.3-fpm@sha256:b3f5d0d05eaec9d18eba7a0c683d380440db3bfde48760a53f8d512ff00a35fe
+    profiles: ["tools"]
+    network_mode: none
+    entrypoint: ["sh", "-lc"]
+    command: ["php --version"]
+    volumes:
+      - ./app/wp-content/plugins/apersite-core:/workspace/apersite-core:ro
+      - ./app/wp-content/themes/apersite-theme:/workspace/apersite-theme:ro
+
+volumes:
+  db-data:
+  wordpress-data:
+
+networks:
+  backend:
+    internal: true
+  frontend:

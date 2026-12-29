@@ -1,0 +1,26 @@
+{
+  "migration_schema": "apersite-migration-package/1.0",
+  "package_id": "p3-g3f-synthetic-v1",
+  "source_identity": "synthetic://p3-g3f/no-production-source",
+  "exported_at": "2026-08-20T00:00:00Z",
+  "notice": "Synthetic migration package only; no production identities or media.",
+  "taxonomies": {
+    "regions": [
+      {
+        "slug": "fixture-region",
+        "title": "示例地域"
+      }
+    ],
+    "topics": [
+      {
+        "slug": "fixture-topic",
+        "title": "示例专题"
+      }
+    ]
+  },
+  "files": {
+    "assets.jsonl": "30491ddb94792f1336d82f11ae9df546dd68e08df553700998ff025520e2b155",
+    "albums.jsonl": "ee9509211fe355b4edeee54055a05be8155cc62934eab8b2b1fb54e3896707fd",
+    "routes.csv": "38bc787b63e1a488447e75e54b3bdc9825a6961fdac677e6e997798ecc3ee737"
+  }
+}

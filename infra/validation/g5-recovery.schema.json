@@ -1,0 +1,16 @@
+{
+  "$id": "https://apersite.example/schemas/g5-recovery-1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "boundaries": { "type": "object" },
+    "checks": { "type": "object" },
+    "created_at": { "format": "date-time", "type": "string" },
+    "evidence_digest": { "pattern": "^sha256:[a-f0-9]{64}$", "type": "string" },
+    "observation_schema": { "const": "apersite-g5-recovery/1.0" },
+    "release": { "type": "object" }
+  },
+  "required": ["observation_schema", "created_at", "release", "checks", "boundaries", "evidence_digest"],
+  "title": "Apersite G5 recovery evidence v1",
+  "type": "object"
+}

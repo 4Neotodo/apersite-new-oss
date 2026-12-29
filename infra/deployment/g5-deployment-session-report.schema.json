@@ -1,0 +1,21 @@
+{
+  "$id": "https://apersite.example/schemas/g5-deployment-session-report-1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "boundaries": { "type": "object" },
+    "deployment_session_report_schema": { "const": "apersite-g5-deployment-session-report/1.0" },
+    "phase_count": { "const": 9 },
+    "phase_record_digests": { "items": { "pattern": "^sha256:[a-f0-9]{64}$", "type": "string" }, "maxItems": 9, "minItems": 9, "type": "array" },
+    "plan_digest": { "pattern": "^sha256:[a-f0-9]{64}$", "type": "string" },
+    "release": { "type": "object" },
+    "report_digest": { "pattern": "^sha256:[a-f0-9]{64}$", "type": "string" },
+    "result": { "const": "PASS" },
+    "rollback_ready": { "const": true },
+    "session_id": { "format": "uuid", "type": "string" },
+    "target_environment": { "const": "oci-amd-validation" }
+  },
+  "required": ["deployment_session_report_schema", "result", "session_id", "plan_digest", "release", "target_environment", "phase_record_digests", "phase_count", "rollback_ready", "boundaries", "report_digest"],
+  "title": "Apersite G5 deployment session report v1",
+  "type": "object"
+}

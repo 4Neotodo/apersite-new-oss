@@ -1,0 +1,24 @@
+{
+  "$id": "https://apersite.example/schemas/g5-deployment-session-plan-1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "boundaries": { "type": "object" },
+    "created_at": { "format": "date-time", "type": "string" },
+    "deployment_session_plan_schema": { "const": "apersite-g5-deployment-session-plan/1.0" },
+    "execution_enabled": { "const": false },
+    "inputs": { "type": "object" },
+    "note": { "type": "string" },
+    "plan_digest": { "pattern": "^sha256:[a-f0-9]{64}$", "type": "string" },
+    "release": { "type": "object" },
+    "remote_actions": { "const": 0 },
+    "requires_explicit_execute_remote": { "const": true },
+    "rollback": { "type": "object" },
+    "session_id": { "format": "uuid", "type": "string" },
+    "steps": { "items": { "type": "object" }, "minItems": 9, "maxItems": 9, "type": "array" },
+    "target": { "type": "object" }
+  },
+  "required": ["deployment_session_plan_schema", "execution_enabled", "requires_explicit_execute_remote", "session_id", "created_at", "inputs", "release", "target", "steps", "rollback", "boundaries", "remote_actions", "note", "plan_digest"],
+  "title": "Apersite G5 deployment session plan v1",
+  "type": "object"
+}

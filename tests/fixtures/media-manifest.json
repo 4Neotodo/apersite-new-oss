@@ -1,0 +1,22 @@
+{
+  "manifest_schema": "apersite-media-manifest/0.1-draft",
+  "fixture_id": "p3-g1-minimal-v1",
+  "notice": "Synthetic fixture identities only; the G2 schema is not frozen.",
+  "assets": [
+    {
+      "fixture_ref": "fixture-image",
+      "kind": "image",
+      "source_path": "media/image-placeholder.svg",
+      "asset_id": "70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0",
+      "source_sha256": "70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0",
+      "object_key": "fixtures/70/f7/70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0/original.svg"
+    },
+    {
+      "fixture_ref": "fixture-video",
+      "kind": "video-placeholder",
+      "poster_path": "media/video-poster-placeholder.svg",
+      "poster_sha256": "d0890bca22cdf15e85a6f49fede10788209518dea597334dea7aa3ec4dd3dfb9",
+      "notice": "No binary video is committed in G1. A deterministic media fixture will be added with the G3 media contract."
+    }
+  ]
+}

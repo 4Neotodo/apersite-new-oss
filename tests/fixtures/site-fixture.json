@@ -1,0 +1,41 @@
+{
+  "fixture_schema": "apersite-g1-fixture/0.1-draft",
+  "fixture_id": "p3-g1-minimal-v1",
+  "notice": "Synthetic data only; not a finalized G2 content schema.",
+  "taxonomy": {
+    "regions": [
+      {
+        "slug": "fixture-region",
+        "title": "示例地域"
+      }
+    ],
+    "topics": [
+      {
+        "slug": "fixture-topic",
+        "title": "示例专题"
+      }
+    ]
+  },
+  "albums": [
+    {
+      "slug": "fixture-album",
+      "title": "示例相册",
+      "media_refs": ["fixture-image", "fixture-video"]
+    }
+  ],
+  "comments": [
+    {
+      "fixture_ref": "media-comment-1",
+      "scope": "media",
+      "media_ref": "fixture-image",
+      "name": "访客甲",
+      "comment": "这是一条脱敏图片评论样例。"
+    },
+    {
+      "fixture_ref": "site-comment-1",
+      "scope": "site",
+      "name": "访客乙",
+      "comment": "这是一条脱敏全站留言样例。"
+    }
+  ]
+}

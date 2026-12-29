@@ -1,0 +1,20 @@
+{
+  "$id": "https://apersite.example/schemas/g5-endpoint-observation-1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "boundaries": { "type": "object" },
+    "evidence_digest": { "pattern": "^sha256:[a-f0-9]{64}$", "type": "string" },
+    "observation_id": { "format": "uuid", "type": "string" },
+    "observation_schema": { "const": "apersite-g5-endpoint-observation/1.0" },
+    "observed_at": { "format": "date-time", "type": "string" },
+    "probe": { "type": "object" },
+    "release": { "type": "object" },
+    "request": { "type": "object" },
+    "result": { "type": "object" },
+    "target": { "type": "object" }
+  },
+  "required": ["observation_schema", "observation_id", "observed_at", "release", "probe", "target", "request", "result", "boundaries", "evidence_digest"],
+  "title": "Apersite G5 endpoint observation v1",
+  "type": "object"
+}

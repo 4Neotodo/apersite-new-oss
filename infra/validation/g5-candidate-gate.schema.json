@@ -1,0 +1,19 @@
+{
+  "$id": "https://apersite.example/schemas/g5-candidate-gate-1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "boundaries": { "type": "object" },
+    "coverage": { "type": "object" },
+    "metrics": { "type": "object" },
+    "period": { "type": "object" },
+    "inputs": { "type": "object" },
+    "release": { "type": "object" },
+    "report_digest": { "pattern": "^sha256:[a-f0-9]{64}$", "type": "string" },
+    "report_schema": { "const": "apersite-g5-candidate-gate/1.0" },
+    "result": { "const": "PASS" }
+  },
+  "required": ["report_schema", "result", "release", "period", "coverage", "metrics", "inputs", "boundaries", "report_digest"],
+  "title": "Apersite G5 candidate gate report v1",
+  "type": "object"
+}

@@ -1,0 +1,26 @@
+{
+  "$id": "https://apersite.example/schemas/g5-deployment-session-input-1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "boundaries": { "type": "object" },
+    "deployment_mode": { "const": "fresh-isolated-validation" },
+    "requested_at": { "format": "date-time", "type": "string" },
+    "server_paths": {
+      "additionalProperties": false,
+      "properties": {
+        "backup_root": { "pattern": "^/", "type": "string" },
+        "release_root": { "pattern": "^/", "type": "string" },
+        "secret_env_file": { "pattern": "^/", "type": "string" },
+        "staging_root": { "pattern": "^/", "type": "string" }
+      },
+      "required": ["secret_env_file", "release_root", "staging_root", "backup_root"],
+      "type": "object"
+    },
+    "session_id": { "format": "uuid", "type": "string" },
+    "session_input_schema": { "const": "apersite-g5-deployment-session-input/1.0" }
+  },
+  "required": ["session_input_schema", "session_id", "requested_at", "deployment_mode", "server_paths", "boundaries"],
+  "title": "Apersite G5 deployment session input v1",
+  "type": "object"
+}

@@ -1,0 +1,384 @@
+/* P3-010A: approved R7 paper album / immersive viewer. Loaded after legacy CSS. */
+/* Viewer pages have no document scrollbar. Stable Home/L1 gutters must not
+   reduce their viewport units or the native fullscreen canvas. */
+html:has(body.album-viewer-open) { scrollbar-gutter: auto; }
+.album-main {
+    width: calc(100% - 2 * var(--aper-page-gutter, 120px));
+    min-height: 0;
+    flex: 1;
+    padding: 68px 0 126px;
+    margin: 0 auto;
+}
+.album-heading { margin-bottom: 24px; }
+.album-title {
+    color: var(--aper-color-text);
+    font: 100 calc(22.4px * var(--aper-k))/calc(33.6px * var(--aper-k)) var(--aper-font-caption);
+    letter-spacing: 3px;
+}
+/* R12 W3-5: album description 13/22, ink-3, 40em measure. */
+.album-description { max-width: 40em; color: var(--aper-ink-3); font: var(--aper-content-weight) calc(13px * var(--aper-k))/calc(22px * var(--aper-k)) var(--aper-font-caption); }
+.album-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.album-card { overflow: visible; color: var(--aper-color-text); background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+/* R12 W3-1: paper-deep placeholder; images fade in once decoded (JS sets
+   data-card-fade only after marking cached images, so no-JS stays visible). */
+.album-card__media { border: 1px solid var(--aper-line); background: var(--aper-color-placeholder); }
+.album-card__media img { transition: transform var(--aper-dur-3) var(--aper-ease-out), opacity var(--aper-dur-3) var(--aper-ease-out); }
+.album-main[data-card-fade] .album-card__media img:not(.is-loaded) { opacity: 0; }
+.album-card:hover, .album-card:focus-visible { transform: none; box-shadow: none; }
+/* R12 W3-4: quiet hover, 1.02 scale plus the accent underline used by 说两句. */
+.album-card:focus-visible .album-card__media img { transform: scale(1.02); }
+.album-card:focus-visible .album-card__title { text-decoration-color: var(--aper-color-accent); }
+@media (hover:hover) and (pointer:fine) {
+    .album-card:hover .album-card__media img { transform: scale(1.02); }
+    .album-card:hover .album-card__title { text-decoration-color: var(--aper-color-accent); }
+}
+/* 8px + 20px title + 2px + 18px second line = the unchanged 48px R11 info band. */
+.album-card__info { min-height: 48px; padding: 8px 0 0; }
+.album-card__title, .album-card__caption { font-synthesis: none; }
+/* R12 W3-3: card title 13/20, ink-1, 300, one line. */
+.album-card__title {
+    color: var(--aper-ink-1); font: var(--aper-content-weight) var(--aper-type-card)/var(--aper-type-card-lh) var(--aper-font-caption);
+    text-decoration: underline 1px transparent; text-underline-offset: 4px; text-decoration-skip-ink: none;
+    transition: text-decoration-color var(--aper-dur-1) var(--aper-ease-out);
+}
+/* R12 W3-2: second line is the location (caption first line only as fallback). */
+.album-card__caption {
+    color: var(--aper-ink-3); font: var(--aper-content-weight) var(--aper-type-aux)/var(--aper-type-aux-lh) var(--aper-font-caption);
+    letter-spacing: var(--aper-type-aux-track);
+}
+.album-card__title + .album-card__caption { margin-top: 2px; }
+.album-card__video-mark { inset: 8px auto auto 8px; width: 28px; height: 24px; border-radius: 2px; transform: none; }
+.album-card__video-mark svg { width: 14px; height: 14px; }
+
+/* Six desktop columns, with two 4:3 rows above the default player position.
+   Limit the whole wall on wide, short windows so its heading stays aligned.
+   The heading measurement includes wrapped descriptions and loaded fonts.
+   Reserve footer + 26px gap + 32px player + 32px clearance, a 20px row gap,
+   and two 48px captions. Six 4:3 frames need 8 times one photo-row height.
+   Very short windows retain roughly 100px-wide cards and scroll normally. */
+@media (min-width:1201px) {
+    .album-main {
+        --album-top-space: clamp(24px,4.5dvh,68px);
+        --album-photo-row-height: calc((100dvh - var(--aper-header-clearance,108px) - var(--album-top-space) - var(--album-heading-height,64px) - 24px - var(--aper-ui-footer-height,41px) - 26px - 32px - 32px - 20px - 96px) / 2);
+        max-width: max(720px,calc(var(--album-photo-row-height) * 8 + 100px));
+        padding-top: var(--album-top-space);
+        padding-bottom: 90px;
+    }
+    .album-grid { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 20px; }
+}
+
+.album-viewer.album-viewer {
+    --viewer-gutter: var(--aper-page-gutter, 120px);
+    --viewer-top: var(--aper-ui-chrome-top, calc(var(--aper-top-clearance, 0px) + 20px));
+    --viewer-bottom: var(--aper-ui-chrome-bottom, calc(env(safe-area-inset-bottom, 0px) + 24px));
+    --viewer-control: 34px;
+    --l2-media-max-w: min(76vw, calc(100vw - 2 * var(--viewer-gutter)));
+    --l2-media-max-h: 62dvh;
+    inset: 0;
+    z-index: 1100;
+    width: 100vw;
+    max-width: none;
+    height: 100%;
+    height: 100dvh;
+    color: var(--aper-color-text);
+    background: var(--aper-color-canvas);
+}
+.album-viewer__backdrop, .album-viewer__vignette { position: absolute; inset: 0; display: none; pointer-events: none; }
+/* R12 W4: a dark room with a faint reflection, not a gray wall (F8). */
+.album-viewer__backdrop { background: #171410 center/cover no-repeat; filter: blur(40px) brightness(.2) saturate(.8); }
+.album-viewer__vignette { background: radial-gradient(130% 110% at 50% 45%, transparent 48%, rgba(8,8,8,.58) 100%); }
+.album-viewer__slides { position: relative; z-index: 2; }
+.album-viewer .album-viewer__slide {
+    padding: calc(var(--viewer-top) + var(--viewer-control) + 20px) var(--viewer-gutter) calc(var(--viewer-bottom) + 46px);
+    touch-action: none;
+}
+.album-viewer .album-viewer__media { width: fit-content; max-width: 100%; height: auto; line-height: 0; }
+.album-viewer .album-viewer__media img, .album-viewer .album-viewer__media video {
+    width: auto; height: auto; max-width: var(--l2-media-max-w); max-height: var(--l2-media-max-h);
+    border: 1px solid var(--aper-line); border-radius: 0; box-shadow: none; object-fit: contain;
+}
+/* R12 W3-13: size the frame from the template width/height before decode, so an
+   unready work shows a correctly proportioned placeholder, never an empty stage.
+   Same fit as width:auto + max-width/max-height on a 1px border-box frame (within
+   0.6px); once decoded the image returns to its native R11 auto sizing. Without
+   --media-ratio the declaration is invalid at computed time and falls back to auto. */
+.album-viewer:not(.is-fullscreen) .album-viewer__media img, .album-viewer:not(.is-fullscreen) .album-viewer__media video { background: var(--aper-color-placeholder); }
+.album-viewer:not(.is-fullscreen) .album-viewer__slide:not(.is-media-ready) .album-viewer__media img, .album-viewer:not(.is-fullscreen) .album-viewer__media video {
+    width: min(var(--l2-media-max-w), calc((var(--l2-media-max-h) - 2px) * var(--media-ratio) + 2px), calc(var(--media-natural-w) + 2px));
+}
+.album-viewer.is-media-pending:not(.is-fullscreen) .album-viewer__actions:not(:focus-within) { opacity: 0; pointer-events: none; }
+/* R12 W3-8: L1 -> L2 arrival, CSS only; closing stays instant (display:none). */
+@keyframes aper-viewer-in { from { opacity: 0; } }
+@keyframes aper-viewer-media-in { from { transform: scale(.985); } }
+.album-viewer:not([hidden]) { animation: aper-viewer-in var(--aper-dur-2) var(--aper-ease-out); }
+.album-viewer .album-viewer__media { animation: aper-viewer-media-in var(--aper-dur-2) var(--aper-ease-out); }
+.album-viewer .album-viewer__advance { inset: 0; background: transparent; pointer-events: auto; }
+.album-viewer .album-viewer__caption {
+    flex: 0 0 auto; width: auto; min-height: 0; max-width: 100%; padding: 0; margin: 10px 0 0;
+    font-family: var(--aper-font-caption); font-weight: var(--aper-content-weight); color: var(--aper-color-text); text-align: right;
+}
+.album-viewer:not(.is-fullscreen) .album-viewer__caption { padding: 0; }
+.album-viewer .album-viewer__caption h3 { overflow: hidden; font: var(--aper-content-weight) 13.6px/20.4px var(--aper-font-caption); letter-spacing: .5px; white-space: nowrap; text-overflow: ellipsis; }
+/* R12 W3-9: the caption starts 12px below the work. L3 keeps its own caption (W4). */
+.album-viewer:not(.is-fullscreen) .album-viewer__caption { margin-top: 12px; }
+/* R12b: the caption is two balanced columns across the work's full width: the
+   label (title, then place) on the left third, the copy filling the right two
+   thirds. Both columns start on one line and both outer edges meet the work's. */
+.album-viewer:not(.is-fullscreen) .album-viewer__caption {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: clamp(20px, 2.2vw, 72px); align-items: start; text-align: left;
+}
+.album-viewer:not(.is-fullscreen) .album-viewer__label {
+    grid-column: 1; grid-row: 1; display: flex; flex-direction: column; align-items: flex-start; gap: calc(2px * var(--aper-k)); min-width: 0;
+}
+.album-viewer:not(.is-fullscreen) .album-viewer__place {
+    order: 1; max-width: 100%; min-width: 0; overflow: hidden; color: var(--aper-ink-3);
+    font: var(--aper-content-weight) var(--aper-type-aux)/var(--aper-type-aux-lh) var(--aper-font-caption);
+    letter-spacing: var(--aper-type-aux-track); text-align: left; overflow-wrap: anywhere;
+}
+.album-viewer:not(.is-fullscreen) .album-viewer__caption h3 {
+    order: 0; display: -webkit-box; width: auto; max-width: 100%; min-width: 0; margin: 0; color: var(--aper-ink-1);
+    font: var(--aper-content-weight) var(--aper-type-label)/var(--aper-type-label-lh) var(--aper-font-caption); letter-spacing: var(--aper-type-label-track);
+    text-align: left; white-space: normal; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+.album-viewer.is-fullscreen .album-viewer__more { display: none; }
+/* R12 W3-11 / R12b: the copy fills the right column, justified with a left last
+   line; its visible lines come from the layout (--aper-l2-lines). */
+.album-viewer:not(.is-fullscreen) .album-viewer__caption p {
+    grid-column: 2; grid-row: 1; display: -webkit-box; overflow: hidden; width: auto; max-width: none; margin: 0;
+    color: var(--aper-ink-2); font: var(--aper-content-weight) var(--aper-type-body)/var(--aper-type-body-lh) var(--aper-font-caption);
+    text-align: justify; text-align-last: left; text-justify: inter-character;
+    -webkit-box-orient: vertical; -webkit-line-clamp: var(--aper-l2-lines, 3);
+}
+/* Phones: one column. Title and place share a line, the copy runs full width. */
+@media (max-width:700px) {
+    .album-viewer:not(.is-fullscreen) .album-viewer__caption { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+    .album-viewer:not(.is-fullscreen) .album-viewer__label { flex-direction: row; align-items: baseline; gap: 10px; }
+    .album-viewer:not(.is-fullscreen) .album-viewer__caption h3 { flex: 0 1 auto; -webkit-line-clamp: 1; }
+    .album-viewer:not(.is-fullscreen) .album-viewer__place { flex: 0 1000 auto; white-space: nowrap; text-overflow: ellipsis; }
+    .album-viewer:not(.is-fullscreen) .album-viewer__caption p { grid-column: 1; grid-row: 2; }
+}
+/* R12 W3-12: 展开 takes the height between the work and the bottom control band
+   (JS writes it and offsets it with a negative margin so the work never moves). */
+.album-viewer:not(.is-fullscreen) .album-viewer__caption.is-expanded p {
+    display: block; height: var(--aper-l2-expand-height, auto); overflow: hidden auto; -webkit-line-clamp: none;
+    overscroll-behavior: contain; touch-action: pan-y; animation: aper-l2-copy-in var(--aper-dur-1) linear;
+}
+.album-viewer:not(.is-fullscreen) .album-viewer__caption.is-expanded p::-webkit-scrollbar { width: 4px; }
+.album-viewer:not(.is-fullscreen) .album-viewer__caption.is-expanded p::-webkit-scrollbar-thumb { border-radius: 2px; background: rgb(34 29 22 / .28); }
+.album-viewer:not(.is-fullscreen) .album-viewer__caption.is-expanded p::-webkit-scrollbar-track { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+    .album-viewer:not(.is-fullscreen) .album-viewer__caption.is-expanded p { scrollbar-width: thin; scrollbar-color: rgb(34 29 22 / .28) transparent; }
+}
+.album-viewer:not(.is-fullscreen) .album-viewer__caption.is-expanded p[data-scroll-more] {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+}
+@keyframes aper-l2-copy-in { from { opacity: 0; } }
+.album-viewer:not(.is-fullscreen) .album-viewer__more {
+    position: absolute; z-index: 6; top: calc(100% + 4px); right: 0; padding: 0; margin: 0; border: 0; background: transparent;
+    color: var(--aper-ink-3); font: var(--aper-content-weight) var(--aper-type-aux)/var(--aper-type-aux-lh) var(--aper-font-caption);
+    letter-spacing: var(--aper-type-aux-track); text-decoration: underline 1px var(--aper-color-accent); text-underline-offset: 4px;
+    text-decoration-skip-ink: none; cursor: pointer;
+}
+.album-viewer:not(.is-fullscreen) .album-viewer__more::after { content: ""; position: absolute; inset: -8px -10px; }
+.album-viewer .album-viewer__more[hidden] { display: none; }
+/* CJK full stops/commas carry a half-em of blank space after their ink.
+   Trim only a terminal mark, preserving the text and the paragraph bounds. */
+.album-viewer:not(.is-fullscreen) .album-viewer__terminal-punctuation { letter-spacing: -.5em; }
+.album-viewer__meta {
+    position: absolute; z-index: 12; top: var(--viewer-top); left: var(--viewer-gutter);
+    max-width: calc(100% - 2 * var(--viewer-gutter) - 90px); overflow: hidden; margin: 0;
+    color: var(--aper-color-text-muted); font: 300 calc(12px * var(--aper-k))/calc(20.4px * var(--aper-k)) var(--aper-font-ui); letter-spacing: 1px; white-space: nowrap; text-overflow: ellipsis;
+}
+.album-viewer__meta strong { font: var(--aper-content-weight) calc(13.6px * var(--aper-k))/calc(20.4px * var(--aper-k)) var(--aper-font-caption); color: var(--aper-color-text); }
+.album-viewer__meta [data-viewer-current] { color: var(--aper-color-accent, #a33028); }
+.album-viewer .album-viewer__control {
+    width: var(--viewer-control); height: var(--viewer-control); border: 1px solid rgba(34,29,22,.4); border-radius: 50%; color: var(--aper-color-text); opacity: 1;
+}
+.album-viewer__control svg { width: 17px; height: 17px; }
+.album-viewer .album-viewer__control--close { top: var(--viewer-top); right: var(--viewer-gutter); left: auto; }
+.album-viewer .album-viewer__control--previous, .album-viewer .album-viewer__control--next {
+    top: var(--aper-active-media-center, 50%); width: 40px; height: 40px; background: var(--aper-color-canvas);
+}
+.album-viewer .album-viewer__control--previous { left: var(--viewer-gutter); }
+.album-viewer .album-viewer__control--next { right: var(--viewer-gutter); }
+.album-viewer .album-viewer__actions { gap: 7px; opacity: 1; pointer-events: auto; }
+.album-viewer .album-viewer__actions .album-viewer__control { width: 30px; height: 30px; color: #f4efe7; border-color: rgba(244,239,231,.58); background: rgba(23,20,16,.3); }
+.album-viewer .album-viewer__comments-open {
+    display: inline-flex; align-items: center;
+    position: fixed; z-index: 12; inset: auto auto var(--viewer-bottom) var(--viewer-gutter);
+    min-width: 44px; min-height: 28px; padding: 3px 0 0; margin: 0; border: 0; border-bottom: 1px solid var(--aper-color-accent);
+    border-radius: 0; color: var(--aper-color-text-muted); background: transparent; font: var(--aper-content-weight) calc(12px * var(--aper-k))/calc(18px * var(--aper-k)) var(--aper-font-caption); letter-spacing: 1px;
+    visibility: visible; opacity: 1; pointer-events: auto;
+}
+
+/* .is-fullscreen also covers browsers without the element Fullscreen API. */
+.album-viewer.is-fullscreen { background: #0d0d0d; color: #f4efe7; }
+.album-viewer.is-fullscreen .album-viewer__backdrop, .album-viewer.is-fullscreen .album-viewer__vignette { display: block; }
+.album-viewer.is-fullscreen .album-viewer__slide { display: flex; padding: 0; }
+.album-viewer.is-fullscreen .album-viewer__media { position: absolute; max-width: 100%; max-height: 100%; }
+.album-viewer.is-fullscreen .album-viewer__media img, .album-viewer.is-fullscreen .album-viewer__media video {
+    max-width: 100vw; max-height: 100dvh; border: 0; border-radius: 0; background: transparent;
+}
+/* R12 W4: L3 caption band. It hangs on the work's rendered box: left/width = the
+   work; inside mode bottom = the work's bottom, below mode top = the work's bottom.
+   JS writes --cap-*; before JS it falls back to full width on the bottom edge.
+   Text is always light gray; data-band="deep" (sampled luma >= 128) darkens to 88%. */
+.album-viewer.is-fullscreen .album-viewer__caption {
+    --band-title: clamp(17px, .55vw + 11px, 30px);
+    --band-body: clamp(15px, .42vw + 10px, 24px);
+    position: absolute; z-index: 15; top: auto; right: auto; bottom: var(--cap-bottom, 0); left: var(--cap-left, 0);
+    display: flex; flex-direction: column; box-sizing: border-box;
+    width: var(--cap-width, 100%); height: auto; min-height: 0;
+    max-height: var(--cap-max, max(9em, min(calc(var(--cap-img-h, 100vh) * .5), 48vh)));
+    padding: clamp(10px, .9vw, 20px) var(--band-inline) calc(clamp(16px, 1.4vw, 32px) + var(--cap-reserve, 0px));
+    --band-inline: max(2ch, 16px, calc(var(--cap-width, 100vw) * .025), calc((var(--cap-width, 100vw) - 80em) / 2));
+    margin: 0; overflow: hidden; border: 0; border-radius: 0; box-shadow: none;
+    color: rgb(226 226 226); background: rgb(50 50 50 / 68%);
+    -webkit-backdrop-filter: blur(6px) saturate(1.05); backdrop-filter: blur(6px) saturate(1.05);
+    font-size: var(--band-body); font-weight: var(--aper-content-weight); text-align: left; letter-spacing: 0;
+    pointer-events: none; visibility: hidden; opacity: 0; transform: none;
+    transition: opacity var(--aper-dur-2) var(--aper-ease-out), visibility 0s linear var(--aper-dur-2);
+}
+.album-viewer.is-fullscreen .album-viewer__caption[data-mode="below"] {
+    top: var(--cap-top, auto); bottom: auto;
+    max-height: var(--cap-max, min(calc(var(--cap-space, 48vh) - 16px), 48vh));
+}
+.album-viewer.is-fullscreen .album-viewer__caption[data-band="deep"] { background: rgb(50 50 50 / 88%); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .album-viewer.is-fullscreen .album-viewer__caption:not([data-band="deep"]) { background: rgb(50 50 50 / 78%); }
+}
+@media (pointer: coarse) {
+    .album-viewer.is-fullscreen .album-viewer__caption { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .album-viewer.is-fullscreen .album-viewer__caption:not([data-band="deep"]) { background: rgb(50 50 50 / 78%); }
+}
+.album-viewer.is-fullscreen.is-caption-visible .album-viewer__slide.is-active .album-viewer__caption,
+.album-viewer.is-fullscreen .album-viewer__slide.is-active .album-viewer__caption:focus-within {
+    visibility: visible; opacity: 1; pointer-events: auto; transition-delay: 0s;
+}
+/* Title row: title, the place 12px after it, then 说两句 at the right edge of the
+   text block; the row spans the band like the copy, so both edges line up. */
+.album-viewer.is-fullscreen .album-viewer__label {
+    display: flex; flex: 0 0 auto; align-items: baseline; gap: 0; width: 100%; min-width: 0;
+    max-width: 100%; font-size: var(--band-body);
+}
+.album-viewer.is-fullscreen .album-viewer__caption h3 {
+    order: 0; flex: 0 1 auto; width: auto; min-width: 0; margin: 0; overflow: hidden;
+    color: rgb(226 226 226); font: var(--aper-content-weight) var(--band-title)/1.5 var(--aper-font-caption);
+    letter-spacing: 0; text-align: left; white-space: nowrap; text-overflow: ellipsis;
+}
+.album-viewer.is-fullscreen .album-viewer__place {
+    order: 1; flex: 0 1000 auto; min-width: 0; margin: 0 0 0 12px; overflow: hidden;
+    color: rgb(192 192 192); font: var(--aper-content-weight) calc(var(--band-title) * .75)/1.5 var(--aper-font-caption);
+    letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis;
+}
+/* 说两句 keeps the R11 vermilion underline. Inside the band it is in flow, not
+   fixed: the band's backdrop-filter would be its containing block anyway. */
+.album-viewer.album-viewer.is-fullscreen .album-viewer__comments-open {
+    order: 2; position: relative; inset: auto; z-index: auto; flex: 0 0 auto; display: inline-block;
+    min-width: 0; min-height: 0; padding: 0 0 0 16px; margin: 0 0 0 auto; border: 0; border-radius: 0;
+    color: rgb(210 210 210); background: transparent; text-shadow: none;
+    font: var(--aper-content-weight) calc(var(--band-title) * .8)/1.5 var(--aper-font-caption); letter-spacing: 0;
+    text-decoration: underline 1px #b0482e; text-underline-offset: 4px; text-decoration-skip-ink: none;
+    visibility: inherit; opacity: 1; pointer-events: inherit; cursor: pointer;
+}
+/* A 32px-tall hit area without changing the row's line box. */
+.album-viewer.is-fullscreen .album-viewer__comments-open::after { content: ""; position: absolute; inset: -8px -6px -8px 10px; }
+/* Copy: fills the band (symmetric insets, centred cap at 80em), justified with a left last line, pre-line; the band's max-height is taken from
+   the copy, which scrolls inside the band (no line clamp). */
+.album-viewer.is-fullscreen .album-viewer__caption p {
+    display: block; flex: 0 1 auto; width: auto; min-height: 0; max-width: 100%; margin: 0; padding: 0;
+    overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-line-clamp: none;
+    color: rgb(204 204 204); font: var(--aper-content-weight) var(--band-body)/1.85 var(--aper-font-caption); letter-spacing: .02em;
+    text-align: justify; text-align-last: left; text-justify: inter-character; white-space: pre-line;
+}
+.album-viewer.is-fullscreen .album-viewer__caption p::-webkit-scrollbar { width: 4px; }
+.album-viewer.is-fullscreen .album-viewer__caption p::-webkit-scrollbar-thumb { border-radius: 2px; background: rgb(204 204 204 / .32); }
+.album-viewer.is-fullscreen .album-viewer__caption p::-webkit-scrollbar-track { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+    .album-viewer.is-fullscreen .album-viewer__caption p { scrollbar-width: thin; scrollbar-color: rgb(204 204 204 / .32) transparent; }
+}
+.album-viewer.is-fullscreen .album-viewer__caption p[data-scroll-more] {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+}
+.album-viewer.is-fullscreen .album-viewer__meta, .album-viewer.is-fullscreen .album-viewer__meta strong { color: rgba(244,239,231,.8); }
+.album-viewer.is-fullscreen .album-viewer__actions { top: var(--viewer-top); right: var(--viewer-gutter); left: auto; transform: none; gap: 8px; }
+.album-viewer.is-fullscreen .album-viewer__actions .album-viewer__control { width: var(--viewer-control); height: var(--viewer-control); background: rgba(12,12,12,.12); border-color: rgba(244,239,231,.48); }
+.album-viewer.is-fullscreen [data-viewer-fullscreen] { display: grid; }
+.album-viewer.is-fullscreen .album-viewer__control--close { display: none; }
+.album-viewer.is-fullscreen .album-viewer__control--previous, .album-viewer.is-fullscreen .album-viewer__control--next {
+    top: 0; bottom: 0; width: max(56px,7vw); height: 100%; border: 0; border-radius: 0; color: rgba(244,239,231,.72); background: transparent; transform: none;
+}
+.album-viewer.is-fullscreen .album-viewer__control--previous { left: 0; justify-content: start; padding-left: 22px; }
+.album-viewer.is-fullscreen .album-viewer__control--next { right: 0; justify-content: end; padding-right: 22px; }
+.album-viewer.is-fullscreen.is-video-active .album-viewer__control--previous, .album-viewer.is-fullscreen.is-video-active .album-viewer__control--next { top: var(--aper-active-media-center,50%); bottom: auto; height: 40px; width: 40px; padding: 0; justify-content: center; transform: translateY(-50%); }
+.album-viewer__resolution { position: absolute; z-index: 13; top: var(--viewer-top); left: 50%; max-width: 40%; margin: 0; padding: 4px 8px; transform: translateX(-50%); color: rgba(244,239,231,.72); background: rgba(16,16,16,.42); font: 300 9px/1.7 var(--aper-font-ui); }
+.album-viewer__resolution[hidden] { display: none; }
+
+.album-viewer.album-viewer.is-idle .album-viewer__actions,
+.album-viewer.album-viewer.is-idle .album-viewer__control,
+.album-viewer.album-viewer.is-idle .album-viewer__meta { opacity: 0; pointer-events: none; }
+@media (hover:hover) and (pointer:fine) {
+    .album-viewer.is-fullscreen.is-idle .album-viewer__advance,
+    .album-viewer.is-fullscreen.is-idle .album-viewer__control--previous,
+    .album-viewer.is-fullscreen.is-idle .album-viewer__control--next { pointer-events: auto; }
+    .album-viewer.is-fullscreen.is-idle, .album-viewer.is-fullscreen.is-idle * { cursor: none !important; }
+}
+.album-viewer.album-viewer.is-idle .album-viewer__control:focus-visible { opacity: 1; pointer-events: auto; }
+.album-viewer .comment-panel { z-index: 30; color: var(--aper-color-text); background: var(--aper-color-canvas); border-color: var(--aper-color-divider); }
+.album-viewer .comment-panel__body { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.album-viewer .comment-scroll-hint { flex: 0 0 auto; margin: 0; padding: 7px 16px; border-top: 1px solid var(--aper-color-divider); color: var(--aper-color-text-muted); font: var(--aper-content-weight) calc(12px * var(--aper-k))/calc(18px * var(--aper-k)) var(--aper-font-caption); text-align: right; }
+.album-viewer .comment-scroll-hint[hidden], .album-viewer .comment-panel.is-collapsed .comment-scroll-hint { display: none; }
+.album-viewer.is-fullscreen .comment-scroll-hint { color: rgba(244,239,231,.75); border-color: rgba(244,239,231,.2); }
+.album-viewer.is-fullscreen .comment-panel { color: #f4efe7; background: #121212; border-color: rgba(244,239,231,.24); }
+.album-viewer.is-fullscreen .comment-panel input, .album-viewer.is-fullscreen .comment-panel textarea { color: #f4efe7; background: rgba(255,255,255,.08); border-color: rgba(244,239,231,.26); }
+@media (min-width:701px) and (max-width:1200px) {
+    .album-main { padding-top: 52px; }
+    .album-viewer.album-viewer { --viewer-control:38px; }
+}
+@media (min-width:701px) and (max-width:1100px) and (orientation:portrait) {
+    .album-main { width: calc(100% - 2 * (var(--aper-page-gutter,40px) + .5em)); }
+    .album-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
+    .album-viewer.album-viewer { --l2-media-max-w: calc(100vw - 150px); --l2-media-max-h: 38dvh; }
+}
+@media (max-width:700px) {
+    .album-main { padding: 30px 0 96px; }
+    .album-title { font-size: 32px; line-height: 48px; }
+    .album-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 12px; }
+    .album-viewer.album-viewer { --viewer-control:32px; }
+    .album-viewer .album-viewer__slide { justify-content: flex-start; padding-top: calc(var(--viewer-top) + var(--viewer-control) + 20px + clamp(20px,8dvh,90px)); }
+    .album-viewer.album-viewer { --l2-media-max-w: calc(100vw - 2 * var(--viewer-gutter)); --l2-media-max-h: 38dvh; }
+    .album-viewer .album-viewer__caption { margin-top: 8px; }
+    .album-viewer .album-viewer__control--previous, .album-viewer .album-viewer__control--next { display: none; }
+    .album-viewer.is-fullscreen .album-viewer__slide { padding: 0; }
+    .album-viewer .comment-panel { top: var(--aper-top-clearance,56px); bottom: 0; max-height: calc(100dvh - var(--aper-top-clearance,56px)); padding-bottom: env(safe-area-inset-bottom,0px); }
+    .album-viewer__resolution { top: calc(var(--viewer-top) + 38px); max-width: calc(100% - 36px); font-size: 8px; white-space: nowrap; }
+}
+@media (max-width:940px) and (orientation:landscape) and (max-height:520px) {
+    .album-main { padding-top: 20px; }
+    .album-title { font-size: 22.4px; line-height: 33.6px; }
+    .album-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+    .album-viewer.album-viewer { --viewer-control:30px; }
+    /* R12 W3-11: the 3-line minimum (14/24), label row and 展开 must clear the
+       player; start the stage just below the meta line and reserve 132px. */
+    .album-viewer .album-viewer__slide { justify-content: center; padding: calc(var(--viewer-top) + 24px) var(--viewer-gutter) calc(var(--viewer-bottom) + 48px); }
+    .album-viewer.album-viewer { --l2-media-max-w: 76vw; --l2-media-max-h: calc(100dvh - var(--viewer-top) - 24px - var(--viewer-bottom) - 48px - 132px); }
+    .album-viewer.is-fullscreen .album-viewer__slide { padding: 0; }
+    .album-viewer .comment-panel { inset: calc(var(--aper-top-clearance,24px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px) auto; width:min(420px,calc(100vw - 16px)); max-height:calc(100dvh - var(--aper-top-clearance,24px) - env(safe-area-inset-bottom,0px) - 16px); }
+}
+@media (prefers-reduced-motion:reduce) {
+    .album-card__media img { transition: opacity var(--aper-dur-1) linear; }
+    .album-viewer .album-viewer__slide, .album-viewer .album-viewer__caption { transition: none; }
+    .album-card:hover .album-card__media img, .album-card:focus-visible .album-card__media img { transform: none; }
+    .album-viewer:not([hidden]), .album-viewer .album-viewer__media, .album-viewer:not(.is-fullscreen) .album-viewer__caption.is-expanded p { animation: none; }
+    /* The global reduced-motion reset (.01ms !important) would make this instant. */
+    .album-viewer.is-fullscreen .album-viewer__caption { transition-property: opacity, visibility !important; transition-duration: 120ms, 0s !important; transition-timing-function: linear !important; transition-delay: 0s, 120ms !important; }
+    .album-viewer.is-fullscreen.is-caption-visible .album-viewer__slide.is-active .album-viewer__caption,
+    .album-viewer.is-fullscreen .album-viewer__slide.is-active .album-viewer__caption:focus-within { transition-delay: 0s !important; }
+}
+
+/* Owner 2026-11-16: on phones the fullscreen band reads smaller and lighter
+   (title 15px, body 13px, weight 200); desktop and Pad keep the clamp values. */
+@media (max-width:700px), (max-width:940px) and (orientation:landscape) and (max-height:520px) {
+    .album-viewer.is-fullscreen .album-viewer__caption { --band-title: 15px; --band-body: 13px; --aper-content-weight: 200; }
+}

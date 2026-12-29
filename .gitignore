@@ -1,0 +1,35 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Dependencies and build output
+node_modules/
+vendor/
+build/
+dist/
+coverage/
+__pycache__/
+*.py[cod]
+
+# WordPress runtime and mutable data
+app/wordpress/
+app/wp-content/uploads/
+app/wp-content/cache/
+app/wp-content/upgrade/
+app/wp-content/languages/
+*.sql
+*.sql.gz
+
+# Logs and temporary files
+*.log
+.tmp/
+tmp/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

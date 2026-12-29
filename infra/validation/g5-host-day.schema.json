@@ -1,0 +1,19 @@
+{
+  "$id": "https://apersite.example/schemas/g5-host-day-1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "boundaries": { "type": "object" },
+    "checks": { "type": "object" },
+    "created_at": { "format": "date-time", "type": "string" },
+    "date": { "format": "date", "type": "string" },
+    "evidence_digest": { "pattern": "^sha256:[a-f0-9]{64}$", "type": "string" },
+    "metrics": { "type": "object" },
+    "observation_schema": { "const": "apersite-g5-host-day/1.0" },
+    "release": { "type": "object" },
+    "target": { "type": "object" }
+  },
+  "required": ["observation_schema", "date", "created_at", "release", "target", "metrics", "checks", "boundaries", "evidence_digest"],
+  "title": "Apersite G5 host day v1",
+  "type": "object"
+}

@@ -1,0 +1,60 @@
+{
+  "manifest_schema": "apersite-release/1.0",
+  "created_at": "<UTC-RFC3339>",
+  "git_sha": "<40-character-git-sha>",
+  "git_tag": "p3-v<semver>-rc.<n>",
+  "git_tree": "<40-character-git-tree>",
+  "source_archive": {
+    "path": "source.tar.gz",
+    "sha256": "<64-character-sha256>",
+    "size": 0
+  },
+  "versions": {
+    "backup_manifest": "<schema>",
+    "core_plugin": "<version>",
+    "media_manifest": "<schema>",
+    "migration_package": "<schema>",
+    "schema": "<version>",
+    "theme": "<version>"
+  },
+  "dependency_lock": {
+    "blobs": {},
+    "images": {},
+    "digest": "sha256:<64-character-sha256>"
+  },
+  "platforms": {
+    "linux/amd64": {
+      "path": "smoke-linux-amd64.json",
+      "sha256": "<64-character-sha256>",
+      "size": 0,
+      "host_architecture": "<architecture>",
+      "execution_mode": "native|emulated",
+      "runtime_architectures": {},
+      "checks": {}
+    },
+    "linux/arm64": {
+      "path": "smoke-linux-arm64.json",
+      "sha256": "<64-character-sha256>",
+      "size": 0,
+      "host_architecture": "<architecture>",
+      "execution_mode": "native|emulated",
+      "runtime_architectures": {},
+      "checks": {}
+    }
+  },
+  "change_list": [],
+  "commands": {
+    "migration": "docker compose --profile tools run --rm wp-cli aper schema migrate",
+    "rollback": "deploy previous immutable artifact; restore verified before-backup when required",
+    "backup_restore": "./scripts/migration-backup-smoke.ps1 -Platform <amd64|arm64>",
+    "smoke": "./scripts/release-smoke.ps1 -Platform <amd64|arm64> -GitTag <tag> -OutFile <evidence.json>"
+  },
+  "boundaries": {
+    "datadir_copy": 0,
+    "legacy_site_writes": 0,
+    "ocl_writes": 0,
+    "r2_writes": 0,
+    "production_writes": 0
+  },
+  "manifest_digest": "sha256:<64-character-sha256>"
+}

@@ -1,0 +1,41 @@
+{
+  "$id": "https://apersite.example/schemas/g5-environment-contract-1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authorization": { "type": "object" },
+    "boundaries": { "type": "object" },
+    "contains_sensitive_values": { "const": false },
+    "dns": { "type": "object" },
+    "environment_contract_schema": { "const": "apersite-g5-environment/1.0" },
+    "issued_at": { "type": ["string", "null"] },
+    "network_acceptance": { "type": "object" },
+    "r2": { "type": "object" },
+    "release": { "type": "object" },
+    "remote_write_gate": { "enum": ["CLOSED_PENDING_P3_003B_REPORT", "OPEN"] },
+    "required_ports": { "items": { "maximum": 65535, "minimum": 1, "type": "integer" }, "type": "array", "uniqueItems": true },
+    "required_environment_variable_names": { "items": { "pattern": "^[A-Z][A-Z0-9_]+$", "type": "string" }, "type": "array", "uniqueItems": true },
+    "rollback": { "type": "object" },
+    "status": { "enum": ["BLOCKED", "READY"] },
+    "target": { "type": "object" }
+  },
+  "required": [
+    "environment_contract_schema",
+    "status",
+    "issued_at",
+    "remote_write_gate",
+    "contains_sensitive_values",
+    "authorization",
+    "release",
+    "target",
+    "dns",
+    "r2",
+    "required_environment_variable_names",
+    "required_ports",
+    "rollback",
+    "network_acceptance",
+    "boundaries"
+  ],
+  "title": "Apersite G5 Environment Contract v1",
+  "type": "object"
+}

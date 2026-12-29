@@ -1,0 +1,397 @@
+/* P3-010A: approved R7 paper homepage. Fullscreen retains the existing controls. */
+/* Native fullscreen owns the entire viewport; restore the shared stable gutter on exit. */
+html:has([data-home-gallery]:fullscreen) { scrollbar-gutter: auto; }
+
+.home-main {
+    display: grid;
+    min-height: calc(100dvh - var(--aper-header-clearance) - var(--aper-footer-clearance));
+    padding: 26px var(--aper-page-gutter, 120px) calc(var(--aper-footer-clearance) + 14px);
+    place-items: center;
+}
+
+.home-gallery:not(:fullscreen) {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    overflow: visible;
+    background: transparent;
+}
+
+.home-gallery:not(:fullscreen) .home-gallery__slides { position: relative; height: auto; }
+.home-gallery:not(:fullscreen) .home-slide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+    gap: clamp(36px, 3.4vw, 120px);
+    height: auto;
+    padding: 0;
+}
+.home-gallery:not(:fullscreen) .home-slide.is-active { position: relative; }
+.home-gallery:not(:fullscreen) .home-slide__media {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    text-align: right;
+}
+.home-slide__frame { position: relative; width: fit-content; margin-left: auto; line-height: 0; }
+/* R12 W2-4: paper-deep placeholder until decode; never the #222 media surface. */
+.home-gallery:not(:fullscreen) .home-slide__frame { background: var(--aper-color-placeholder); }
+.home-gallery.is-decode-managed .home-slide__media img {
+    opacity: 0;
+    transition: opacity var(--aper-dur-3) var(--aper-ease-out);
+}
+.home-gallery.is-decode-managed .home-slide__media img.is-loaded { opacity: 1; }
+/* R12 W2-4: incoming slide fades in above; the outgoing one holds still beneath. */
+.home-gallery:not(:fullscreen) .home-slide.is-active { z-index: 2; }
+.home-gallery:not(:fullscreen) .home-slide:not(.is-active) {
+    transition: opacity var(--aper-dur-2) ease, visibility 0s linear var(--aper-dur-2);
+}
+.home-gallery:not(:fullscreen) .home-slide.is-leaving {
+    z-index: 1;
+    visibility: visible;
+    opacity: 1;
+    transition: none;
+}
+.home-gallery:not(:fullscreen) .home-slide:not(.is-active) .home-slide__caption {
+    opacity: 0;
+    transition: opacity 900ms ease;
+}
+/* Owner-approved portrait A: center the visible text/photo pair, not empty tracks.
+   R12b: JS also pairs any work whose capped width leaves a wide hole (big screens). */
+.home-gallery:not(:fullscreen) .home-slide.is-portrait-pair {
+    grid-template-columns: var(--aper-home-portrait-copy-width) var(--aper-home-portrait-media-width);
+    column-gap: clamp(36px, 3.4vw, calc(56px * var(--aper-k)));
+    justify-content: center;
+}
+.home-gallery:not(:fullscreen) .home-slide.is-portrait-pair .home-slide__frame { margin-left: 0; }
+.home-gallery:not(:fullscreen) .home-slide__media img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: var(--aper-home-media-cap, 62dvh);
+    background: var(--aper-color-placeholder);
+    border: 1px solid var(--aper-line);
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: contain;
+}
+/* R12 W2-4: before decode an <img> has no natural size; give it its final box from
+   the template ratio so the placeholder is visible and nothing below it moves. */
+.home-gallery.is-decode-managed:not(:fullscreen) .home-slide__media img:not(.is-loaded) {
+    width: min(100%, calc(var(--aper-home-media-cap, 62dvh) * var(--aper-home-ar, 1.5)));
+}
+.home-gallery:not(:fullscreen) .home-slide__target { inset: 0; cursor: pointer; touch-action: pan-y; }
+.home-gallery:not(:fullscreen) .home-slide__caption {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    /* Approved panorama exception: keep one body line and its controls usable. */
+    min-height: var(--aper-home-min-caption-height, 0px);
+    height: var(--aper-home-media-height, auto);
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    text-align: left;
+    /* R12 W2-1: text hangs from the top, controls sink to the artwork's bottom edge. */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+.home-gallery:not(:fullscreen) .home-slide__caption > * { flex: 0 0 auto; max-width: 100%; }
+.home-gallery:not(:fullscreen) .home-slide__caption h1,
+.home-gallery:not(:fullscreen) .home-slide__caption p {
+    color: var(--aper-color-text);
+    font-family: var(--aper-font-caption);
+    font-weight: var(--aper-content-weight);
+    font-synthesis: none;
+    text-align: left;
+}
+.home-gallery:not(:fullscreen) .home-slide__caption .home-slide__kicker {
+    margin: 0 0 10px;
+    color: var(--aper-color-accent, #9f3225);
+    font: 300 calc(12px * var(--aper-k))/calc(18px * var(--aper-k)) var(--aper-font-ui);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+.home-gallery:not(:fullscreen) .home-slide__caption h1 {
+    display: -webkit-box;
+    width: 100%;
+    margin: 0 0 12px;
+    overflow: hidden;
+    color: var(--aper-ink-1);
+    font-size: var(--aper-type-label);
+    line-height: var(--aper-type-label-lh);
+    letter-spacing: var(--aper-type-label-track);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+/* R12 W2-2: place belongs to the label, directly under the title. */
+.home-gallery:not(:fullscreen) .home-slide__caption h1:has(+ .home-slide__place) { margin-bottom: 0; }
+.home-gallery:not(:fullscreen) .home-slide__caption .home-slide__place {
+    width: 100%;
+    margin: 2px 0 12px;
+    color: var(--aper-ink-3);
+    font-size: var(--aper-type-aux);
+    line-height: var(--aper-type-aux-lh);
+    letter-spacing: var(--aper-type-aux-track);
+    overflow-wrap: anywhere;
+}
+.home-gallery:not(:fullscreen) .home-slide__caption .home-slide__body {
+    display: -webkit-box;
+    width: 100%;
+    max-width: var(--aper-measure-home);
+    margin: 0 0 10px;
+    overflow: hidden;
+    color: var(--aper-ink-2);
+    font-size: var(--aper-type-body);
+    line-height: var(--aper-type-body-lh);
+    letter-spacing: normal;
+    text-align: justify;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--aper-home-copy-lines, 5);
+}
+/* R12 W2-3: exit to the full caption in L2, shown only when the body is clamped. */
+.home-slide__more[hidden] { display: none !important; }
+.home-gallery:not(:fullscreen) .home-slide__more {
+    margin: 0 0 12px;
+    color: var(--aper-ink-3);
+    font: var(--aper-content-weight) var(--aper-type-aux)/var(--aper-type-aux-lh) var(--aper-font-caption);
+    letter-spacing: var(--aper-type-aux-track);
+    text-decoration: underline 1px var(--aper-color-accent);
+    text-underline-offset: 4px;
+}
+.home-gallery:not(:fullscreen) .home-slide__more:hover { color: var(--aper-ink-1); }
+.home-gallery:fullscreen .home-slide__more { display: none; }
+.home-gallery:not(:fullscreen) .home-slide__caption .home-slide__translation {
+    display: -webkit-box;
+    margin: 0 0 14px;
+    overflow: hidden;
+    color: var(--aper-ink-3);
+    font-size: calc(12px * var(--aper-k));
+    line-height: 18px;
+    letter-spacing: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+.home-slide__controls-slot { height: 32px; }
+.home-gallery:not(:fullscreen) .home-slide__controls-slot { margin-top: auto; }
+.home-gallery:not(:fullscreen) .home-gallery__controls {
+    position: absolute;
+    top: var(--aper-home-controls-top, 0px);
+    left: var(--aper-home-controls-left, 0px);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+}
+.home-gallery:not(:fullscreen) .gallery-control {
+    position: relative;
+    inset: auto;
+    width: 32px;
+    height: 32px;
+    color: var(--aper-color-text);
+    border: 1px solid rgba(34, 29, 22, .5);
+    border-radius: 50%;
+    opacity: 1;
+    transform: none;
+}
+.home-gallery__count {
+    color: var(--aper-ink-3);
+    font: 300 calc(12px * var(--aper-k))/calc(18px * var(--aper-k)) var(--aper-font-ui);
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+/* R12 W2-7: dwell line, 12px right of the count. */
+.home-gallery__progress {
+    position: relative;
+    flex: 0 0 auto;
+    width: 48px;
+    height: 1px;
+    margin-left: 2px; /* + controls gap 10px = 12px */
+    overflow: hidden;
+    background: rgb(34 29 22 / .16);
+}
+.home-gallery__progress > span {
+    position: absolute;
+    inset: 0;
+    background: rgb(176 72 46 / .6);
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+.home-gallery__progress.is-running > span {
+    animation: aper-home-dwell var(--aper-home-dwell, 5000ms) linear forwards;
+}
+.home-gallery__progress.is-paused > span { animation-play-state: paused; }
+@keyframes aper-home-dwell { to { transform: scaleX(1); } }
+.home-gallery:fullscreen .home-gallery__progress { display: none; }
+.home-gallery:not(:fullscreen) .gallery-actions {
+    position: absolute;
+    top: var(--aper-active-media-actions-top, 8px);
+    left: var(--aper-active-media-actions-right, calc(100% - 8px));
+    gap: 7px;
+    opacity: 1;
+    pointer-events: auto;
+}
+.home-gallery:not(:fullscreen) .gallery-action {
+    width: 30px;
+    height: 30px;
+    color: #f4efe7;
+    background: rgba(23, 20, 16, .3);
+    border: 1px solid rgba(244, 239, 231, .58);
+    border-radius: 50%;
+    opacity: 1;
+}
+.home-gallery:not(:fullscreen) .gallery-action svg { width: 17px; height: 17px; }
+.home-gallery.is-single .home-gallery__controls { display: none; }
+.home-gallery:fullscreen .home-slide__media { margin: 0; }
+.home-gallery:fullscreen .home-slide__frame { display: contents; }
+.home-gallery:fullscreen .home-slide__kicker,
+.home-gallery:fullscreen .home-slide__controls-slot,
+.home-gallery:fullscreen .home-gallery__count { display: none; }
+/* R12 W4: Home fullscreen uses the L3 caption band (same values and geometry):
+   left/width = the work; inside mode bottom = the work's bottom, below mode top =
+   the work's bottom. JS writes --cap-*; before JS: full width on the bottom edge. */
+.home-gallery:fullscreen .home-slide__caption {
+    --band-title: clamp(17px, .55vw + 11px, 30px);
+    --band-body: clamp(15px, .42vw + 10px, 24px);
+    position: absolute; z-index: 15; top: auto; right: auto; bottom: var(--cap-bottom, 0); left: var(--cap-left, 0);
+    display: flex; flex-flow: row wrap; align-items: baseline; align-content: flex-start; box-sizing: border-box;
+    width: var(--cap-width, 100%); height: auto; min-height: 0;
+    max-height: var(--cap-max, max(9em, min(calc(var(--cap-img-h, 100vh) * .5), 48vh)));
+    padding: clamp(10px, .9vw, 20px) var(--band-inline) calc(clamp(16px, 1.4vw, 32px) + var(--cap-reserve, 0px));
+    --band-inline: max(2ch, 16px, calc(var(--cap-width, 100vw) * .025), calc((var(--cap-width, 100vw) - 80em) / 2));
+    margin: 0; overflow: hidden; border: 0; border-radius: 0; box-shadow: none;
+    color: rgb(226 226 226); background: rgb(50 50 50 / 68%);
+    -webkit-backdrop-filter: blur(6px) saturate(1.05); backdrop-filter: blur(6px) saturate(1.05);
+    font-size: var(--band-body); font-weight: var(--aper-content-weight); text-align: left; letter-spacing: 0;
+    visibility: hidden; opacity: 0; transform: none;
+    transition: opacity var(--aper-dur-2) var(--aper-ease-out), visibility 0s linear var(--aper-dur-2);
+}
+.home-gallery:fullscreen .home-slide__caption[data-mode="below"] {
+    top: var(--cap-top, auto); bottom: auto;
+    max-height: var(--cap-max, min(calc(var(--cap-space, 48vh) - 16px), 48vh));
+}
+.home-gallery:fullscreen .home-slide__caption[data-band="deep"] { background: rgb(50 50 50 / 88%); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .home-gallery:fullscreen .home-slide__caption:not([data-band="deep"]) { background: rgb(50 50 50 / 78%); }
+}
+@media (pointer: coarse) {
+    .home-gallery:fullscreen .home-slide__caption { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .home-gallery:fullscreen .home-slide__caption:not([data-band="deep"]) { background: rgb(50 50 50 / 78%); }
+}
+.home-gallery:fullscreen.is-caption-visible .home-slide.is-active .home-slide__caption,
+.home-gallery:fullscreen .home-slide.is-active .home-slide__caption:focus-within {
+    visibility: visible; opacity: 1; transition-delay: 0s;
+}
+.home-gallery:fullscreen .home-slide__caption h1 {
+    flex: 0 1 auto; width: auto; min-width: 0; max-width: 100%; margin: 0; overflow: hidden;
+    color: rgb(226 226 226); font: var(--aper-content-weight) var(--band-title)/1.5 var(--aper-font-caption);
+    letter-spacing: 0; text-align: left; white-space: nowrap; text-overflow: ellipsis;
+}
+.home-gallery:fullscreen .home-slide__caption .home-slide__place {
+    display: block; flex: 0 1000 auto; width: auto; min-width: 0; margin: 0 0 0 12px; overflow: hidden;
+    color: rgb(192 192 192); font: var(--aper-content-weight) calc(var(--band-title) * .75)/1.5 var(--aper-font-caption);
+    letter-spacing: 0; text-align: left; white-space: nowrap; text-overflow: ellipsis;
+}
+.home-gallery:fullscreen .home-slide__caption .home-slide__body,
+.home-gallery:fullscreen .home-slide__caption .home-slide__translation {
+    flex: 0 0 100%; width: 100%; max-width: 100%; margin: 0; padding: 0;
+    color: rgb(204 204 204); font: var(--aper-content-weight) var(--band-body)/1.85 var(--aper-font-caption); letter-spacing: .02em;
+    text-align: justify; text-align-last: left; text-justify: inter-character;
+}
+.home-gallery:fullscreen .home-slide__caption .home-slide__body {
+    display: block; max-height: var(--cap-body-max, none); overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y;
+    -webkit-line-clamp: none; white-space: pre-line;
+}
+.home-gallery:fullscreen .home-slide__caption .home-slide__body::-webkit-scrollbar { width: 4px; }
+.home-gallery:fullscreen .home-slide__caption .home-slide__body::-webkit-scrollbar-thumb { border-radius: 2px; background: rgb(204 204 204 / .32); }
+.home-gallery:fullscreen .home-slide__caption .home-slide__body::-webkit-scrollbar-track { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+    .home-gallery:fullscreen .home-slide__caption .home-slide__body { scrollbar-width: thin; scrollbar-color: rgb(204 204 204 / .32) transparent; }
+}
+.home-gallery:fullscreen .home-slide__caption .home-slide__body[data-scroll-more] {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+    /* The global reduced-motion reset (.01ms !important) would make this instant. */
+    .home-gallery:fullscreen .home-slide__caption { transition-property: opacity, visibility !important; transition-duration: 120ms, 0s !important; transition-timing-function: linear !important; transition-delay: 0s, 120ms !important; }
+    .home-gallery:fullscreen.is-caption-visible .home-slide.is-active .home-slide__caption,
+    .home-gallery:fullscreen .home-slide.is-active .home-slide__caption:focus-within { transition-delay: 0s !important; }
+}
+.home-gallery:fullscreen .gallery-actions {
+    top: calc(var(--aper-top-clearance, env(safe-area-inset-top, 0px)) + 12px);
+    right: var(--aper-page-gutter, 24px);
+}
+
+@media (min-width: 701px) and (max-width: 1200px) and (orientation: landscape) {
+    .home-gallery:not(:fullscreen) .home-slide { gap: 32px; }
+    .home-gallery:not(:fullscreen) .home-slide__media img { --aper-home-media-cap: 56dvh; }
+}
+@media (max-width: 1100px) and (orientation: portrait) {
+    /* R12 W2-6: read from the top (header rule to artwork top: Pad 40px, phone 24px). */
+    .home-main { padding: 40px var(--aper-page-gutter, 40px) 92px; align-items: start; }
+    .home-gallery:not(:fullscreen) .home-slide { display: flex; flex-direction: column; gap: 0; }
+    .home-gallery:not(:fullscreen) .home-slide__media { order: -1; }
+    /* R12 W2-5: never crop the work. Full width at its own ratio, capped at 52svh;
+       a taller work narrows to the cap and centers (frame width = cap x ratio). */
+    .home-gallery:not(:fullscreen) .home-slide__frame {
+        width: min(100%, calc(var(--aper-home-stack-cap, 52svh) * var(--aper-home-ar, 1.5)));
+        margin: 0 auto;
+    }
+    .home-gallery:not(:fullscreen) .home-slide__media img {
+        width: 100%;
+        height: auto;
+        max-height: none;
+        object-fit: contain;
+    }
+    .home-gallery.is-decode-managed:not(:fullscreen) .home-slide__media img:not(.is-loaded) { width: 100%; }
+    /* Caption keeps the R11 rule: same left/right edges as the actual work. */
+    .home-gallery:not(:fullscreen) .home-slide__caption {
+        width: min(100%, calc(var(--aper-home-stack-cap, 52svh) * var(--aper-home-ar, 1.5)));
+        height: auto;
+        margin: 18px auto 0;
+    }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+    .home-main { padding: 24px var(--aper-page-gutter, 18px) 94px; }
+    .home-gallery:not(:fullscreen) .home-slide { --aper-home-stack-cap: 46svh; }
+    .home-gallery:not(:fullscreen) .home-slide__caption { margin-top: 14px; }
+    .home-gallery:not(:fullscreen) .home-slide__caption .home-slide__translation { display: none; }
+    .home-slide__controls-slot { height: 26px; }
+    .home-gallery:not(:fullscreen) .home-gallery__controls { height: 26px; gap: 7px; }
+    .home-gallery__progress { margin-left: 5px; }
+    .home-gallery:not(:fullscreen) .gallery-control { width: 26px; height: 26px; }
+}
+@media (max-width: 940px) and (orientation: landscape) and (max-height: 520px) {
+    .home-main { padding: 18px var(--aper-page-gutter, 22px) 52px; }
+    .home-gallery:not(:fullscreen) .home-slide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; }
+    .home-gallery:not(:fullscreen) .home-slide__media img { --aper-home-media-cap: calc(100svh - var(--aper-top-clearance, 24px) - 150px); }
+    .home-gallery:not(:fullscreen) .home-slide__caption .home-slide__kicker { margin-bottom: 5px; }
+    .home-gallery:not(:fullscreen) .home-slide__caption h1 { margin-bottom: 6px; }
+    .home-gallery:not(:fullscreen) .home-slide__caption .home-slide__body { margin-bottom: 6px; }
+    .home-gallery:not(:fullscreen) .home-slide__caption .home-slide__translation { display: none; }
+    .home-slide__controls-slot { height: 24px; }
+    .home-gallery:not(:fullscreen) .home-gallery__controls { height: 24px; gap: 6px; }
+    .home-gallery__progress { margin-left: 6px; }
+    .home-gallery:not(:fullscreen) .gallery-control { width: 24px; height: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-slide,
+    .home-gallery:not(:fullscreen) .home-slide:not(.is-active),
+    .home-gallery:not(:fullscreen) .home-slide:not(.is-active) .home-slide__caption,
+    .home-gallery.is-decode-managed .home-slide__media img { transition: none; }
+    .home-gallery__progress { display: none; }
+}
+
+/* Owner 2026-11-16: on phones the fullscreen band reads smaller and lighter
+   (title 15px, body 13px, weight 200); desktop and Pad keep the clamp values. */
+@media (max-width:700px), (max-width:940px) and (orientation:landscape) and (max-height:520px) {
+    .home-gallery:fullscreen .home-slide__caption { --band-title: 15px; --band-body: 13px; --aper-content-weight: 200; }
+}

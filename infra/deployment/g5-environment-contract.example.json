@@ -1,0 +1,96 @@
+{
+  "authorization": {
+    "allowed_actions": [],
+    "approved": false,
+    "authorization_record": "<P3-003B_REQUIRED>",
+    "scope_limited": true
+  },
+  "boundaries": {
+    "datadir_copy": 0,
+    "dns_production_changes": 0,
+    "legacy_site_writes": 0,
+    "production_cutover": 0,
+    "production_writes": 0
+  },
+  "contains_sensitive_values": false,
+  "dns": {
+    "media_record": "<P3-003B_REQUIRED>",
+    "production_records_unchanged": true,
+    "validation_record": "photos.example.test"
+  },
+  "environment_contract_schema": "apersite-g5-environment/1.0",
+  "issued_at": null,
+  "network_acceptance": {
+    "carrier_success_rate_minimum": 0.98,
+    "carriers": [
+      "China Mobile",
+      "China Telecom",
+      "China Unicom"
+    ],
+    "comment_p95_seconds_maximum": 4,
+    "continuous_days": 14,
+    "http_success_rate_minimum": 0.99,
+    "oom_maximum": 0,
+    "page_ttfb_p95_seconds_maximum": 2,
+    "peak_window": "20:00-23:30 Asia/Shanghai",
+    "regions_minimum": 2,
+    "video_range_status": 206
+  },
+  "r2": {
+    "bucket_alias": "<P3-003B_REQUIRED>",
+    "custom_domain": "<P3-003B_REQUIRED>",
+    "enabled": true,
+    "endpoint": "<P3-003B_REQUIRED>",
+    "object_prefix": "<P3-003B_REQUIRED>",
+    "r2_dev_allowed": false
+  },
+  "release": {
+    "git_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "git_tag": "p3-v0.1.0-rc.1",
+    "manifest_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "platform": "linux/amd64"
+  },
+  "remote_write_gate": "CLOSED_PENDING_P3_003B_REPORT",
+  "required_ports": [
+    22,
+    80,
+    443
+  ],
+  "required_environment_variable_names": [
+    "APER_MEDIA_DRIVER",
+    "APER_MEDIA_PUBLIC_BASE_URL",
+    "APER_R2_ACCESS_KEY_ID",
+    "APER_R2_BUCKET",
+    "APER_R2_ENDPOINT",
+    "APER_R2_SECRET_ACCESS_KEY",
+    "MARIADB_DATABASE",
+    "MARIADB_PASSWORD",
+    "MARIADB_ROOT_PASSWORD",
+    "MARIADB_USER",
+    "WP_ADMIN_EMAIL",
+    "WP_ADMIN_PASSWORD",
+    "WP_ADMIN_USER",
+    "WP_HOME",
+    "WP_SITEURL",
+    "WP_SITE_TITLE"
+  ],
+  "rollback": {
+    "approved": false,
+    "backup_manifest_required": true,
+    "before_backup_required": true,
+    "fallback_action": "<P3-003B_REQUIRED>",
+    "restore_drill_required": true
+  },
+  "status": "BLOCKED",
+  "target": {
+    "architecture": "linux/amd64",
+    "deploy_root": "<P3-003B_REQUIRED>",
+    "environment": "oci-amd-validation",
+    "health_url": "https://photos.example.test/healthz",
+    "host_key_sha256": "<P3-003B_REQUIRED>",
+    "public_base_url": "https://photos.example.test",
+    "ssh_host_alias": "<P3-003B_REQUIRED>",
+    "ssh_port": 22,
+    "ssh_user": "<P3-003B_REQUIRED>"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$id": "https://apersite.example/schemas/g5-deployment-phase-1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "boundaries": { "type": "object" },
+    "command_digest": { "pattern": "^sha256:[a-f0-9]{64}$", "type": "string" },
+    "deployment_phase_schema": { "const": "apersite-g5-deployment-phase/1.0" },
+    "exit_code": { "type": "integer" },
+    "finished_at": { "format": "date-time", "type": "string" },
+    "note": { "maxLength": 500, "minLength": 1, "type": "string" },
+    "ordinal": { "maximum": 9, "minimum": 1, "type": "integer" },
+    "output_digest": { "pattern": "^sha256:[a-f0-9]{64}$", "type": "string" },
+    "phase_id": { "type": "string" },
+    "plan_digest": { "pattern": "^sha256:[a-f0-9]{64}$", "type": "string" },
+    "record_digest": { "pattern": "^sha256:[a-f0-9]{64}$", "type": "string" },
+    "required_outputs": { "items": { "type": "string" }, "minItems": 2, "type": "array" },
+    "session_id": { "format": "uuid", "type": "string" },
+    "started_at": { "format": "date-time", "type": "string" },
+    "status": { "enum": ["PASS", "FAIL"] }
+  },
+  "required": ["deployment_phase_schema", "plan_digest", "session_id", "phase_id", "ordinal", "status", "started_at", "finished_at", "exit_code", "command_digest", "output_digest", "required_outputs", "note", "boundaries", "record_digest"],
+  "title": "Apersite G5 deployment phase evidence v1",
+  "type": "object"
+}

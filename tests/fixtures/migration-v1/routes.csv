@@ -1,0 +1,3 @@
+legacy_url,target_route,status_code,canonical,notes
+/?album=migration-fixture-album,/album/migration-fixture-album/,301,true,synthetic query route
+/legacy/migration-fixture-album/,/album/migration-fixture-album/,301,false,synthetic legacy path

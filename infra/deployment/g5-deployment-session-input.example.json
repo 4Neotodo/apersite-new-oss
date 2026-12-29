@@ -1,0 +1,19 @@
+{
+  "boundaries": {
+    "datadir_copy": 0,
+    "dns_production_changes": 0,
+    "legacy_site_writes": 0,
+    "production_cutover": 0,
+    "production_writes": 0
+  },
+  "deployment_mode": "fresh-isolated-validation",
+  "requested_at": "2026-08-20T10:00:00+08:00",
+  "server_paths": {
+    "backup_root": "/opt/photo-site-demo/backups",
+    "release_root": "/opt/photo-site-demo/releases",
+    "secret_env_file": "/etc/photo-site-demo/g5-validation.env",
+    "staging_root": "/opt/photo-site-demo/incoming"
+  },
+  "session_id": "12345678-1234-4234-8234-1234567890ab",
+  "session_input_schema": "apersite-g5-deployment-session-input/1.0"
+}

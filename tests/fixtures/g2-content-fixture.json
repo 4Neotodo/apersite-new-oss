@@ -1,0 +1,123 @@
+{
+  "fixture_schema": "apersite-content-fixture/1.0",
+  "fixture_id": "p3-g2-minimal-v1",
+  "notice": "Synthetic deterministic data only; no production identities or media.",
+  "taxonomies": {
+    "regions": [
+      {
+        "slug": "fixture-region",
+        "title": "示例地域"
+      }
+    ],
+    "topics": [
+      {
+        "slug": "fixture-topic",
+        "title": "示例专题"
+      }
+    ]
+  },
+  "media": [
+    {
+      "fixture_ref": "fixture-image",
+      "source_path": "media/image-placeholder.svg",
+      "asset_id": "70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0",
+      "source_filename": "image-placeholder.svg",
+      "source_sha256": "70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0",
+      "delivery_sha256": "70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0",
+      "media_type": "image",
+      "mime_type": "image/svg+xml",
+      "width": 320,
+      "height": 180,
+      "format": "svg",
+      "title": "Fixture Image",
+      "caption": "合成图片 fixture。",
+      "alt": "深色合成山景占位图",
+      "poster_asset_id": null,
+      "storage_key": "fixtures/70/f7/70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0/original.svg"
+    },
+    {
+      "fixture_ref": "fixture-video-poster",
+      "source_path": "media/video-poster-placeholder.svg",
+      "asset_id": "d0890bca22cdf15e85a6f49fede10788209518dea597334dea7aa3ec4dd3dfb9",
+      "source_filename": "video-poster-placeholder.svg",
+      "source_sha256": "d0890bca22cdf15e85a6f49fede10788209518dea597334dea7aa3ec4dd3dfb9",
+      "delivery_sha256": "d0890bca22cdf15e85a6f49fede10788209518dea597334dea7aa3ec4dd3dfb9",
+      "media_type": "image",
+      "mime_type": "image/svg+xml",
+      "width": 320,
+      "height": 180,
+      "format": "svg",
+      "title": "Fixture Video Poster",
+      "caption": "合成视频 poster fixture。",
+      "alt": "带播放符号的视频占位图",
+      "poster_asset_id": null,
+      "storage_key": "fixtures/d0/89/d0890bca22cdf15e85a6f49fede10788209518dea597334dea7aa3ec4dd3dfb9/poster.svg"
+    },
+    {
+      "fixture_ref": "fixture-video",
+      "source_path": "media/video-placeholder.test",
+      "asset_id": "2ad90679aa8f34593e94fe6475aba17f09b2056e7d9256fe0a9b02029145f253",
+      "source_filename": "video-placeholder.test",
+      "source_sha256": "2ad90679aa8f34593e94fe6475aba17f09b2056e7d9256fe0a9b02029145f253",
+      "delivery_sha256": "2ad90679aa8f34593e94fe6475aba17f09b2056e7d9256fe0a9b02029145f253",
+      "media_type": "video",
+      "mime_type": "video/x-apersite-fixture",
+      "width": 320,
+      "height": 180,
+      "format": "test",
+      "title": "Fixture Video",
+      "caption": "不可播放的合成 schema 测试占位源。",
+      "alt": "",
+      "poster_asset_id": "d0890bca22cdf15e85a6f49fede10788209518dea597334dea7aa3ec4dd3dfb9",
+      "storage_key": "fixtures/2a/d9/2ad90679aa8f34593e94fe6475aba17f09b2056e7d9256fe0a9b02029145f253/original.test"
+    }
+  ],
+  "albums": [
+    {
+      "fixture_ref": "fixture-album",
+      "slug": "fixture-album",
+      "status": "publish",
+      "title": "示例相册",
+      "description": "仅用于 G2 schema 验收的脱敏相册。",
+      "cover_asset_id": "70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0",
+      "region_slugs": ["fixture-region"],
+      "topic_slugs": ["fixture-topic"],
+      "ordered_asset_ids": [
+        "70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0",
+        "2ad90679aa8f34593e94fe6475aba17f09b2056e7d9256fe0a9b02029145f253"
+      ]
+    }
+  ],
+  "comments": [
+    {
+      "fixture_ref": "media-comment-root",
+      "scope": "media",
+      "asset_id": "70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0",
+      "name": "访客甲",
+      "comment": "这是一条脱敏图片评论样例。",
+      "created_at_gmt": "2026-08-20 00:00:00",
+      "reply_to_ref": null,
+      "status": "1"
+    },
+    {
+      "fixture_ref": "media-comment-reply",
+      "scope": "media",
+      "asset_id": "70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0",
+      "name": "访客乙",
+      "comment": "这是一条同媒体的单层回复样例。",
+      "created_at_gmt": "2026-08-20 00:01:00",
+      "reply_to_ref": "media-comment-root",
+      "status": "1"
+    },
+    {
+      "fixture_ref": "site-comment-root",
+      "scope": "site",
+      "asset_id": null,
+      "name": "访客丙",
+      "comment": "这是一条脱敏全站留言样例。",
+      "created_at_gmt": "2026-08-20 00:02:00",
+      "reply_to_ref": null,
+      "status": "1"
+    }
+  ]
+}

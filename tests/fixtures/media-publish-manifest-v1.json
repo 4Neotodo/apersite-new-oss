@@ -1,0 +1,61 @@
+{
+  "manifest_schema": "apersite-media-manifest/1.0",
+  "manifest_id": "p3-g3e-synthetic-v1",
+  "notice": "Synthetic local publication fixture; no production media.",
+  "assets": [
+    {
+      "asset_id": "70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0",
+      "source_path": "media/image-placeholder.svg",
+      "source_sha256": "70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0",
+      "variants": [
+        {
+          "variant": "original",
+          "source_path": "media/image-placeholder.svg",
+          "delivery_sha256": "70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0",
+          "object_key": "fixtures/70/f7/70f776cd4c2e2c9d038ad1403ab09dae136c614abf1b90a2b63b96af80be1cf0/original.svg",
+          "mime_type": "image/svg+xml",
+          "format": "svg",
+          "width": 320,
+          "height": 180,
+          "cache_control": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "asset_id": "d0890bca22cdf15e85a6f49fede10788209518dea597334dea7aa3ec4dd3dfb9",
+      "source_path": "media/video-poster-placeholder.svg",
+      "source_sha256": "d0890bca22cdf15e85a6f49fede10788209518dea597334dea7aa3ec4dd3dfb9",
+      "variants": [
+        {
+          "variant": "poster",
+          "source_path": "media/video-poster-placeholder.svg",
+          "delivery_sha256": "d0890bca22cdf15e85a6f49fede10788209518dea597334dea7aa3ec4dd3dfb9",
+          "object_key": "fixtures/d0/89/d0890bca22cdf15e85a6f49fede10788209518dea597334dea7aa3ec4dd3dfb9/poster.svg",
+          "mime_type": "image/svg+xml",
+          "format": "svg",
+          "width": 320,
+          "height": 180,
+          "cache_control": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "asset_id": "2ad90679aa8f34593e94fe6475aba17f09b2056e7d9256fe0a9b02029145f253",
+      "source_path": "media/video-placeholder.test",
+      "source_sha256": "2ad90679aa8f34593e94fe6475aba17f09b2056e7d9256fe0a9b02029145f253",
+      "variants": [
+        {
+          "variant": "original",
+          "source_path": "media/video-placeholder.test",
+          "delivery_sha256": "2ad90679aa8f34593e94fe6475aba17f09b2056e7d9256fe0a9b02029145f253",
+          "object_key": "fixtures/2a/d9/2ad90679aa8f34593e94fe6475aba17f09b2056e7d9256fe0a9b02029145f253/original.test",
+          "mime_type": "application/octet-stream",
+          "format": "test",
+          "width": 320,
+          "height": 180,
+          "cache_control": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}

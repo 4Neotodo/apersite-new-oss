@@ -1,0 +1,96 @@
+{
+  "albums": [
+    {
+      "cover_asset_id": "778fb6facf28ca3c27110ef6992fa1ebe8ae8801ddc12fb9f5f45c72df5dc088",
+      "description": "仅用于 G3F 迁移与对账验收的脱敏相册。",
+      "fixture_ref": "migration-album",
+      "ordered_asset_ids": [
+        "778fb6facf28ca3c27110ef6992fa1ebe8ae8801ddc12fb9f5f45c72df5dc088",
+        "ff0c77bc7965b5eccf3768b41de7a4cccbd7e60de05ce7385c2471207968a8c7"
+      ],
+      "region_slugs": [
+        "fixture-region"
+      ],
+      "slug": "migration-fixture-album",
+      "status": "draft",
+      "title": "迁移示例相册",
+      "topic_slugs": [
+        "fixture-topic"
+      ]
+    }
+  ],
+  "comments": [],
+  "fixture_id": "p3-g3f-synthetic-v1",
+  "fixture_schema": "apersite-content-fixture/1.0",
+  "media": [
+    {
+      "alt": "深色合成山景迁移占位图",
+      "asset_id": "778fb6facf28ca3c27110ef6992fa1ebe8ae8801ddc12fb9f5f45c72df5dc088",
+      "caption": "合成迁移图片 fixture。",
+      "delivery_sha256": "778fb6facf28ca3c27110ef6992fa1ebe8ae8801ddc12fb9f5f45c72df5dc088",
+      "fixture_ref": "migration-image",
+      "format": "svg",
+      "height": 180,
+      "media_type": "image",
+      "mime_type": "image/svg+xml",
+      "poster_asset_id": null,
+      "source_filename": "image-placeholder.svg",
+      "source_path": "media/image-placeholder.svg",
+      "source_sha256": "778fb6facf28ca3c27110ef6992fa1ebe8ae8801ddc12fb9f5f45c72df5dc088",
+      "storage_key": "fixtures/77/8f/778fb6facf28ca3c27110ef6992fa1ebe8ae8801ddc12fb9f5f45c72df5dc088/original.svg",
+      "title": "Migration Fixture Image",
+      "width": 320
+    },
+    {
+      "alt": "带播放符号的迁移视频占位图",
+      "asset_id": "35a349468660882df345735ab486bbfc87cd2e1fc521cc286d5d481460921447",
+      "caption": "合成迁移视频 poster fixture。",
+      "delivery_sha256": "35a349468660882df345735ab486bbfc87cd2e1fc521cc286d5d481460921447",
+      "fixture_ref": "migration-video-poster",
+      "format": "svg",
+      "height": 180,
+      "media_type": "image",
+      "mime_type": "image/svg+xml",
+      "poster_asset_id": null,
+      "source_filename": "video-poster-placeholder.svg",
+      "source_path": "media/video-poster-placeholder.svg",
+      "source_sha256": "35a349468660882df345735ab486bbfc87cd2e1fc521cc286d5d481460921447",
+      "storage_key": "fixtures/35/a3/35a349468660882df345735ab486bbfc87cd2e1fc521cc286d5d481460921447/poster.svg",
+      "title": "Migration Fixture Poster",
+      "width": 320
+    },
+    {
+      "alt": "",
+      "asset_id": "ff0c77bc7965b5eccf3768b41de7a4cccbd7e60de05ce7385c2471207968a8c7",
+      "caption": "不可播放的合成迁移测试占位源。",
+      "delivery_sha256": "ff0c77bc7965b5eccf3768b41de7a4cccbd7e60de05ce7385c2471207968a8c7",
+      "fixture_ref": "migration-video",
+      "format": "test",
+      "height": 180,
+      "media_type": "video",
+      "mime_type": "video/x-apersite-fixture",
+      "poster_asset_id": "35a349468660882df345735ab486bbfc87cd2e1fc521cc286d5d481460921447",
+      "source_filename": "video-placeholder.test",
+      "source_path": "media/video-placeholder.test",
+      "source_sha256": "ff0c77bc7965b5eccf3768b41de7a4cccbd7e60de05ce7385c2471207968a8c7",
+      "storage_key": "fixtures/ff/0c/ff0c77bc7965b5eccf3768b41de7a4cccbd7e60de05ce7385c2471207968a8c7/original.test",
+      "title": "Migration Fixture Video",
+      "width": 320
+    }
+  ],
+  "notice": "Synthetic migration fixture only; no production identities or media.",
+  "taxonomies": {
+    "regions": [
+      {
+        "slug": "fixture-region",
+        "title": "示例地域"
+      }
+    ],
+    "topics": [
+      {
+        "slug": "fixture-topic",
+        "title": "示例专题"
+      }
+    ]
+  }
+}
